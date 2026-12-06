@@ -149,35 +149,51 @@ FILES_TO_SYMLINK="$FILES_TO_SYMLINK .vim bin .zsh-functions" # add in vim and th
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
+# files linked to a path other than ~/<name>, as "source:target" pairs
+# (source is relative to this repo, target is relative to ~/)
+declare -a FILES_TO_SYMLINK_ELSEWHERE=(
+    "AGENTS.md:.claude/CLAUDE.md" # claude code's global instructions
+)
+
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+link_file() {
+
+    local sourceFile="$1"
+    local targetFile="$2"
+
+    if [ -e "$targetFile" ]; then
+        if [ "$(readlink "$targetFile")" != "$sourceFile" ]; then
+
+            ask_for_confirmation "'$targetFile' already exists, do you want to overwrite it?"
+            if answer_is_yes; then
+                rm -rf "$targetFile"
+                execute "ln -fs $sourceFile $targetFile" "$targetFile → $sourceFile"
+            else
+                print_error "$targetFile → $sourceFile"
+            fi
+
+        else
+            print_success "$targetFile → $sourceFile"
+        fi
+    else
+        mkdir -p "$(dirname "$targetFile")"
+        execute "ln -fs $sourceFile $targetFile" "$targetFile → $sourceFile"
+    fi
+
+}
+
 main() {
 
     local i=""
-    local sourceFile=""
-    local targetFile=""
 
     for i in ${FILES_TO_SYMLINK[@]}; do
+        link_file "$(pwd)/$i" "$HOME/$(printf "%s" "$i" | sed "s/.*\/\(.*\)/\1/g")"
+    done
 
-        sourceFile="$(pwd)/$i"
-        targetFile="$HOME/$(printf "%s" "$i" | sed "s/.*\/\(.*\)/\1/g")"
-
-        if [ -e "$targetFile" ]; then
-            if [ "$(readlink "$targetFile")" != "$sourceFile" ]; then
-
-                ask_for_confirmation "'$targetFile' already exists, do you want to overwrite it?"
-                if answer_is_yes; then
-                    rm -rf "$targetFile"
-                    execute "ln -fs $sourceFile $targetFile" "$targetFile → $sourceFile"
-                else
-                    print_error "$targetFile → $sourceFile"
-                fi
-
-            else
-                print_success "$targetFile → $sourceFile"
-            fi
-        else
-            execute "ln -fs $sourceFile $targetFile" "$targetFile → $sourceFile"
-        fi
-
+    for i in "${FILES_TO_SYMLINK_ELSEWHERE[@]}"; do
+        link_file "$(pwd)/${i%%:*}" "$HOME/${i#*:}"
     done
 
 }
