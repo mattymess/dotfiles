@@ -100,10 +100,6 @@
 	default = current
 	followTags = true
 
-# use separate file for username / github token / etc
-[include]
-  path = ~/.gitconfig.local
-
 #[init]
 #	templatedir = ~/.git_template
 
@@ -129,3 +125,7 @@
 [user]
 	name = mattymess
 	email = messinger.matt@gmail.com
+
+# machine-specific settings / secrets; keep last so it overrides everything above
+[include]
+	path = ~/.gitconfig.local
