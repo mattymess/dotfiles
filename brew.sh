@@ -45,6 +45,9 @@ brew install gh
 brew install hub
 brew install git-delta
 
+# shell prompt, configured in starship.toml
+brew install starship
+
 # mtr - ping & traceroute. best.
 # brew install mtr
 

@@ -35,7 +35,6 @@ cp -Rp \
     ~/.nano \
     ~/.nanorc \
     ~/.netrc \
-    ~/.p10k.zsh  \
     ~/.ssh \
     ~/.z   \
         ~/migration/home

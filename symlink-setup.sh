@@ -153,6 +153,7 @@ FILES_TO_SYMLINK="$FILES_TO_SYMLINK .vim bin .zsh-functions" # add in vim and th
 # (source is relative to this repo, target is relative to ~/)
 declare -a FILES_TO_SYMLINK_ELSEWHERE=(
     "AGENTS.md:.claude/CLAUDE.md" # claude code's global instructions
+    "starship.toml:.config/starship.toml" # starship prompt
 )
 
 
